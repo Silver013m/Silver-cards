@@ -25,11 +25,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK (retry transient repository errors)
+      - name: Run Hokm unit tests and build debug APK (retry transient repository errors)
         run: |
           for attempt in 1 2 3; do
             echo "Build attempt $attempt"
-            if gradle :app:assembleDebug --no-daemon; then
+            if gradle :app:testDebugUnitTest :app:assembleDebug --no-daemon; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
