@@ -26,6 +26,7 @@ class HokmRound private constructor(
 ) {
     private val playerHands = initialHands.map { it.toMutableList() }
     private val currentTrick = mutableListOf<PlayedCard>()
+    private val completedTrick = mutableListOf<PlayedCard>()
     private val trickScores = mutableListOf(0, 0)
     private var completedTricks = 0
 
@@ -37,6 +38,10 @@ class HokmRound private constructor(
 
     val tableCards: List<PlayedCard>
         get() = currentTrick.toList()
+
+    /** The most recently completed trick, retained for the table display. */
+    val lastTrick: List<PlayedCard>
+        get() = completedTrick.toList()
 
     val teamTricks: List<Int>
         get() = trickScores.toList()
@@ -89,6 +94,8 @@ class HokmRound private constructor(
             winningTeam = if (trickScores[winningTeam] >= TRICKS_TO_WIN) winningTeam else null
         )
 
+        completedTrick.clear()
+        completedTrick.addAll(currentTrick)
         currentTrick.clear()
         currentPlayerIndex = winner
         return result
