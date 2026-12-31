@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,8 @@ private val TableGold = Color(0xFFD4AF37)
 fun HokmTableScreen(onExit: () -> Unit) {
     val roundState = remember { mutableStateOf<HokmRound?>(null) }
     val notice = remember { mutableStateOf("خال حکم را انتخاب کن") }
+    val revision = remember { mutableIntStateOf(0) }
+    revision.intValue
 
     fun runAiTurns(round: HokmRound) {
         var safety = 0
@@ -109,6 +112,7 @@ fun HokmTableScreen(onExit: () -> Unit) {
                                     val result = round.playCard(0, card)
                                     if (result != null) notice.value = "دست ${result.trickNumber}: بازیکن ${result.winnerIndex + 1} برنده شد"
                                     runAiTurns(round)
+                                    revision.intValue++
                                 }
                             },
                             enabled = legal,
