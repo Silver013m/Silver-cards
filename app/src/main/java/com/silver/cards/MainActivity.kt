@@ -3,11 +3,10 @@ package com.silver.cards
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.foundation.background
+import androidx.foundation.border
+import androidx.foundation.layout.Arrangement
+import androidx.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,7 +47,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun SilverCardsApp() {
-    val selected = remember { mutableStateOf<String?>(null) }
+    val selectedGame = remember { mutableStateOf<String?>(null) }
+    val selectedMode = remember { mutableStateOf<String?>(null) }
+
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Night) {
             Row(
@@ -68,19 +69,59 @@ private fun SilverCardsApp() {
                     Text("یک میز، شش بازی، رقابت بی‌پایان", color = Muted, fontSize = 12.sp)
                 }
                 Spacer(Modifier.width(24.dp))
-                Column(modifier = Modifier.weight(1.5f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        GameTile("حکم", "HOKM", Modifier.weight(1f)) { selected.value = "حکم" }
-                        GameTile("چهاربرگ", "PASUR", Modifier.weight(1f)) { selected.value = "چهاربرگ" }
-                        GameTile("شلم", "SHELEM", Modifier.weight(1f)) { selected.value = "شلم" }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        GameTile("پوکر تگزاس", "TEXAS HOLD'EM", Modifier.weight(1f)) { selected.value = "پوکر تگزاس" }
-                        GameTile("بلک‌جک", "BLACKJACK", Modifier.weight(1f)) { selected.value = "بلک‌جک" }
-                        GameTile("رامی", "RUMMY", Modifier.weight(1f)) { selected.value = "رامی" }
-                    }
-                    selected.value?.let {
-                        Text("انتخاب شده: $it  •  بخش قوانین و شروع بازی در مرحله بعد اضافه می‌شود.", color = Gold, fontSize = 12.sp)
+                Column(
+                    modifier = Modifier.weight(1.5f),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (selectedGame.value == null) {
+                        Text("یک بازی انتخاب کن", color = Silver, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            GameTile("حکم", "HOKM", Modifier.weight(1f)) { selectedGame.value = "حکم" }
+                            GameTile("چهاربرگ", "PASUR", Modifier.weight(1f)) { selectedGame.value = "چهاربرگ" }
+                            GameTile("شلم", "SHELEM", Modifier.weight(1f)) { selectedGame.value = "شلم" }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            GameTile("پوکر تگزاس", "TEXAS HOLD'EM", Modifier.weight(1f)) { selectedGame.value = "پوکر تگزاس" }
+                            GameTile("بلک‌جک", "BLACKJACK", Modifier.weight(1f)) { selectedGame.value = "بلک‌جک" }
+                            GameTile("رامی", "RUMMY", Modifier.weight(1f)) { selectedGame.value = "رامی" }
+                        }
+                    } else if (selectedMode.value == null) {
+                        Text("بازی انتخاب‌شده: ${selectedGame.value}", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("روش بازی را انتخاب کن", color = Silver, fontSize = 18.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            ModeTile(
+                                title = "تک‌نفره",
+                                subtitle = "رقابت با هوش مصنوعی",
+                                modifier = Modifier.weight(1f)
+                            ) { selectedMode.value = "تک‌نفره با هوش مصنوعی" }
+                            ModeTile(
+                                title = "چندنفره آنلاین",
+                                subtitle = "اتاق خصوصی و دعوت دوستان",
+                                modifier = Modifier.weight(1f)
+                            ) { selectedMode.value = "چندنفره آنلاین خصوصی" }
+                        }
+                        Text("بخش اجرای مسابقه در مرحله بعد تکمیل می‌شود.", color = Muted, fontSize = 11.sp)
+                        SmallAction("بازگشت به فهرست بازی‌ها") {
+                            selectedGame.value = null
+                            selectedMode.value = null
+                        }
+                    } else {
+                        Text("آماده‌سازی مسابقه", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(selectedGame.value ?: "", color = Silver, fontSize = 18.sp)
+                        Text(selectedMode.value ?: "", color = Silver, fontSize = 15.sp)
+                        Text(
+                            if (selectedMode.value?.startsWith("تک‌نفره") == true)
+                                "میز بازی و حریفان هوشمند در مرحله بعد اضافه می‌شوند."
+                            else
+                                "ساخت اتاق خصوصی، کد دعوت و اتصال دوستان در مرحله آنلاین اضافه می‌شود.",
+                            color = Muted,
+                            fontSize = 12.sp
+                        )
+                        SmallAction("انتخاب روش دیگر") { selectedMode.value = null }
+                        SmallAction("انتخاب بازی دیگر") {
+                            selectedGame.value = null
+                            selectedMode.value = null
+                        }
                     }
                 }
             }
@@ -92,7 +133,7 @@ private fun SilverCardsApp() {
 private fun GameTile(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(112.dp).border(1.dp, Color(0xFF59616C), RoundedCornerShape(14.dp)),
+        modifier = modifier.height(104.dp).border(1.dp, Color(0xFF59616C), RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Panel, contentColor = Silver),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
@@ -102,5 +143,32 @@ private fun GameTile(title: String, subtitle: String, modifier: Modifier = Modif
             Spacer(Modifier.height(6.dp))
             Text(subtitle, fontSize = 9.sp, color = Gold, letterSpacing = 1.sp)
         }
+    }
+}
+
+@Composable
+private fun ModeTile(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(126.dp).border(1.dp, Gold.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Panel, contentColor = Silver)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(subtitle, fontSize = 11.sp, color = Gold)
+        }
+    }
+}
+
+@Composable
+private fun SmallAction(title: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF252B33), contentColor = Silver),
+        shape = RoundedCornerShape(10.dp)
+    ) {
+        Text(title, fontSize = 12.sp)
     }
 }
