@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.silver.cards.games.hokm.HokmTableScreen
 
 private val Night = Color(0xFF090B0E)
 private val Panel = Color(0xFF171B20)
@@ -52,6 +53,12 @@ private fun SilverCardsApp() {
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Night) {
+            if (selectedGame.value == "حکم" && selectedMode.value == "تک‌نفره با هوش مصنوعی") {
+                HokmTableScreen {
+                    selectedGame.value = null
+                    selectedMode.value = null
+                }
+            } else {
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -124,6 +131,7 @@ private fun SilverCardsApp() {
                         }
                     }
                 }
+            }
             }
         }
     }
