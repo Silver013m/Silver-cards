@@ -3,8 +3,8 @@ package com.silver.cards
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.foundation.background
-import androidx.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.foundation.layout.Arrangement
 import androidx.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
