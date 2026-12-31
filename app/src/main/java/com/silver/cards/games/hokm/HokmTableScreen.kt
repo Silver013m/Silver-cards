@@ -2,15 +2,18 @@ package com.silver.cards.games.hokm
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -88,11 +91,16 @@ fun HokmTableScreen(onExit: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("حکم: ${round.trump.symbol}     دست ${round.tricksPlayed + 1} از ۱۳", color = TableGold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        round.tableCards.forEach { played -> CardFace(played.card, "بازیکن ${played.playerIndex + 1}") }
+                    Text("حکم: ${round.trump.symbol}     دست ${minOf(round.tricksPlayed + 1, 13)} از ۱۳", color = TableGold)
+                    val visibleTrick = if (round.tableCards.isNotEmpty()) round.tableCards else round.lastTrick
+                    if (visibleTrick.isNotEmpty()) {
+                        Text(if (round.tableCards.isNotEmpty()) "دست در حال بازی" else "آخرین دست", color = TableSilver.copy(alpha = 0.8f), fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            visibleTrick.forEach { played -> CardFace(played.card, "بازیکن ${played.playerIndex + 1}") }
+                        }
+                    } else {
+                        Text("میز بازی", color = TableSilver.copy(alpha = 0.7f))
                     }
-                    if (round.tableCards.isEmpty()) Text("میز بازی", color = TableSilver.copy(alpha = 0.7f))
                     Text(notice.value, color = TableSilver, fontSize = 12.sp)
                 }
             }
@@ -102,7 +110,11 @@ fun HokmTableScreen(onExit: () -> Unit) {
                 Button(onClick = { roundState.value = null; notice.value = "خال حکم را انتخاب کن" }) { Text("بازی دوباره") }
             } else {
                 Text(if (round.currentPlayerIndex == 0) "نوبت شماست؛ یک کارت انتخاب کن" else "در حال بازی حریفان…", color = TableGold, fontSize = 14.sp)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     round.hands[0].sortedWith(compareBy<PlayingCard> { it.suit.ordinal }.thenBy { it.rank.value }).forEach { card ->
                         val legal = round.currentPlayerIndex == 0 && card in round.legalCardsForCurrentPlayer()
                         Button(
@@ -123,7 +135,7 @@ fun HokmTableScreen(onExit: () -> Unit) {
                                 disabledContainerColor = Color(0xFF777D84),
                                 disabledContentColor = Color(0xFF444A50)
                             ),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 5.dp, vertical = 2.dp)
+                            contentPadding = PaddingValues(horizontal = 5.dp, vertical = 2.dp)
                         ) { Text(card.shortLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     }
                 }
